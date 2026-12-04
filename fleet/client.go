@@ -116,7 +116,7 @@ func (c *Client) IsFleetInstalled(ctx context.Context, kernel common.Address) (b
 // SendCall sends a plain regular-mode UserOp through the bundler. The
 // kernel must already have the weighted-ECDSA secondary validator
 // installed and granted permission for executeUserOp (which is what the
-// admin's POST /api/shared/account/email leaves behind).
+// admin's POST /api/v2/server/shared-accounts leaves behind).
 //
 // The UserOp uses the default nonce lane (customNonceKey = 0) for the
 // fleet's weighted-ECDSA validator. That lane is independent of the

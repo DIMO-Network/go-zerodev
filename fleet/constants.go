@@ -1,6 +1,6 @@
 // Package fleet provides a slim client for acting as the regular signer on
 // a Kernel V3.1 shared account that was already provisioned + installed by
-// an admin service (e.g. DIMO accounts at POST /api/shared/account/email).
+// an admin service (e.g. DIMO accounts at POST /api/v2/server/shared-accounts).
 //
 // The admin handled all the on-chain setup: deployed the kernel, installed
 // a weighted-ECDSA secondary validator with the admin's Turnkey EOA and
