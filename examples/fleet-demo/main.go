@@ -335,16 +335,17 @@ func reportResult(label string, res *zerodev.UserOperationResult, err error) {
 	fmt.Printf("   receipt (no txHash field):\n   %s\n", raw)
 }
 
-// registerSharedAccount calls POST /api/shared/account/email and returns
+// registerSharedAccount calls POST /api/v2/server/shared-accounts and returns
 // the kernel address accounts provisioned. The JWT's ethereum_address
-// claim must be in the accounts service's caller allowlist.
+// claim must be in the accounts service's caller allowlist (401 otherwise).
+// Success is 201; errors are {"error":{"code","message"}}.
 func registerSharedAccount(baseURL, jwt, email string, fleet common.Address) (common.Address, error) {
 	body, _ := json.Marshal(sharedAccountRequest{
 		Email:                 email,
 		ProvidedSignerAddress: fleet.Hex(),
 	})
 
-	endpoint := strings.TrimRight(baseURL, "/") + "/api/shared/account/email"
+	endpoint := strings.TrimRight(baseURL, "/") + "/api/v2/server/shared-accounts"
 	httpReq, err := http.NewRequest(http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
 		return common.Address{}, err
@@ -360,7 +361,16 @@ func registerSharedAccount(baseURL, jwt, email string, fleet common.Address) (co
 	defer httpResp.Body.Close()
 
 	raw, _ := io.ReadAll(httpResp.Body)
-	if httpResp.StatusCode/100 != 2 {
+	if httpResp.StatusCode != http.StatusCreated {
+		var apiErr struct {
+			Error struct {
+				Code    string `json:"code"`
+				Message string `json:"message"`
+			} `json:"error"`
+		}
+		if json.Unmarshal(raw, &apiErr) == nil && apiErr.Error.Code != "" {
+			return common.Address{}, fmt.Errorf("accounts %d %s: %s", httpResp.StatusCode, apiErr.Error.Code, apiErr.Error.Message)
+		}
 		return common.Address{}, fmt.Errorf("accounts %d: %s", httpResp.StatusCode, string(raw))
 	}
 
