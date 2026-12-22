@@ -212,8 +212,14 @@ func createPackedBuffer(first, second []byte) bytes.Buffer {
 }
 
 // createPaymasterDataBuffer builds the byte buffer for Paymaster and related data.
+// Without a paymaster (ZeroDev UltraRelay sponsors that way) paymasterAndData is
+// empty, as the EntryPoint and bundlers pack it; gas limits alone would change the
+// user operation hash and make the account's signature fail (AA24).
 func createPaymasterDataBuffer(paymaster, verificationGas, postOpGas []byte, paymasterData []byte) bytes.Buffer {
 	var buffer bytes.Buffer
+	if len(paymaster) == 0 {
+		return buffer
+	}
 	buffer.Write(paymaster)
 	buffer.Write(common.LeftPadBytes(verificationGas, 16))
 	buffer.Write(common.LeftPadBytes(postOpGas, 16))
